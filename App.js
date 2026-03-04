@@ -1,103 +1,280 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+// App.js — Mini-app "Mes Films Favoris"
+// Utilise les 6 composants : View, Text, Image, TouchableOpacity, ScrollView, FlatList
 
-// Données fictives pour remplir l'écran
-const articles = [
-  { id: 1, titre: 'React Native en 2025', temps: '5 min' },
-  { id: 2, titre: 'Expo SDK 54 : les nouveautés', temps: '3 min' },
-  { id: 3, titre: 'Flexbox sur mobile', temps: '8 min' },
-  { id: 4, titre: 'Navigation avec Expo Router', temps: '10 min' },
-  { id: 5, titre: 'Animations avec Reanimated', temps: '12 min' },
-  { id: 6, titre: 'Publier sur l\'App Store', temps: '15 min' },
-  { id: 7, titre: 'Tests avec Jest', temps: '7 min' },
-  { id: 8, titre: 'Performance et optimisation', temps: '9 min' },
-  { id: 9, titre: 'Test du ScrollView n°1', temps: '1 min' },
-  { id: 10, titre: 'Test du ScrollView n°2', temps: '1 min' },
-  { id: 11, titre: 'Test du ScrollView n°3', temps: '1 min' },
+import { useState } from "react";
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  FlatList,
+  StyleSheet,
+  Alert,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+const films = [
+  {
+    id: "1",
+    titre: "Inception",
+    annee: "2010",
+    note: 9,
+    poster: "https://picsum.photos/seed/inception/80/120",
+    genre: "Sci-Fi",
+  },
+  {
+    id: "2",
+    titre: "Interstellar",
+    annee: "2014",
+    note: 9,
+    poster: "https://picsum.photos/seed/interstellar/80/120",
+    genre: "Sci-Fi",
+  },
+  {
+    id: "3",
+    titre: "The Dark Knight",
+    annee: "2008",
+    note: 10,
+    poster: "https://picsum.photos/seed/batman/80/120",
+    genre: "Action",
+  },
+  {
+    id: "4",
+    titre: "Parasite",
+    annee: "2019",
+    note: 8,
+    poster: "https://picsum.photos/seed/parasite/80/120",
+    genre: "Drame",
+  },
+  {
+    id: "5",
+    titre: "Dune",
+    annee: "2021",
+    note: 8,
+    poster: "https://picsum.photos/seed/dune/80/120",
+    genre: "Sci-Fi",
+  },
 ];
 
-export default function App() {
-  return (
-    // La View externe doit avoir flex: 1 pour que ScrollView fonctionne
-    <View style={styles.container}>
-      <Text style={styles.titre}>Mes articles</Text>
+const genres = ["Tous", "Sci-Fi", "Action", "Drame"];
 
-      {/* ScrollView : tout ce qui est à l'intérieur devient scrollable */}
-      <ScrollView
-        showsVerticalScrollIndicator={false}  // Cache la barre de défilement
-        contentContainerStyle={styles.scrollContenu}
-        // contentContainerStyle s'applique au contenu intérieur
-        // (pas à ScrollView lui-même)
+// Composant carte film
+function CarteFilm({ film, estFavori, onToggleFavori }) {
+  return (
+    <View style={styles.carte}>
+      {/* Image */}
+      <Image
+        source={{ uri: film.poster }}
+        style={styles.poster}
+        resizeMode="cover"
+      />
+
+      {/* Infos */}
+      <View style={styles.carteInfo}>
+        <Text style={styles.filmTitre}>{film.titre}</Text>
+        <Text style={styles.filmMeta}>
+          {film.annee} · {film.genre}
+        </Text>
+        <Text style={styles.filmNote}>
+          {"⭐".repeat(Math.floor(film.note / 2))}
+        </Text>
+      </View>
+
+      {/* Bouton favori */}
+      <TouchableOpacity
+        onPress={() => onToggleFavori(film.id)}
+        style={styles.boutonFavori}
       >
-        {/* .map() */}
-        {articles.map((article) => (
-          // key : obligatoire pour chaque élément d'une liste React
-          <View key={article.id} style={styles.carte}>
-            <View style={styles.carteContenu}>
-              <Text style={styles.carteTitre}>{article.titre}</Text>
-              <Text style={styles.carteTemps}>⏱ {article.temps} de lecture</Text>
-            </View>
-            <Text style={styles.fleche}>›</Text>
-          </View>
-        ))}
-      </ScrollView>
+        <Text style={styles.iconeFavori}>{estFavori ? "❤️" : "🤍"}</Text>
+      </TouchableOpacity>
     </View>
+  );
+}
+
+// Composant principal
+export default function App() {
+  const [genreActif, setGenreActif] = useState("Tous");
+  const [favoris, setFavoris] = useState([]);
+
+  // Filtre les films selon le genre sélectionné
+  const filmsFiltres =
+    genreActif === "Tous" ? films : films.filter((f) => f.genre === genreActif);
+
+  // Ajoute ou retire un film des favoris
+  const toggleFavori = (id) => {
+    setFavoris((prev) =>
+      prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id],
+    );
+  };
+
+  return (
+    // SafeAreaView : remplace View pour le conteneur principal
+    // Ça évite que le contenu passe sous la barre de statut ou l'encoche
+    <SafeAreaView style={styles.container}>
+      {/* En-tête */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitre}>🎬 Mes Films</Text>
+        <TouchableOpacity
+          onPress={() =>
+            Alert.alert("Favoris", `${favoris.length} film(s) en favori`)
+          }
+        >
+          <Text style={styles.headerFavoris}>❤️ {favoris.length}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Filtres par genre — ScrollView horizontal */}
+      <View style={styles.filtresContainer}>
+        {genres.map((genre) => (
+          <TouchableOpacity
+            key={genre}
+            style={[
+              styles.filtreBouton,
+              genreActif === genre && styles.filtreBoutonActif,
+              // && : applique le style seulement si la condition est vraie
+            ]}
+            onPress={() => setGenreActif(genre)}
+          >
+            <Text
+              style={[
+                styles.filtreTexte,
+                genreActif === genre && styles.filtreTexteActif,
+              ]}
+            >
+              {genre}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* Liste des films */}
+      <FlatList
+        data={filmsFiltres}
+        renderItem={({ item }) => (
+          <CarteFilm
+            film={item}
+            estFavori={favoris.includes(item.id)}
+            onToggleFavori={toggleFavori}
+          />
+        )}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.liste}
+        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ListEmptyComponent={() => (
+          <Text style={styles.vide}>Aucun film dans ce genre.</Text>
+        )}
+        showsVerticalScrollIndicator={false}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,               // Obligatoire pour que ScrollView prenne la bonne taille
-    backgroundColor: '#f5f5f5',
-    paddingTop: 60,        // Espace pour ne pas être sous la barre de statut
+    flex: 1,
+    backgroundColor: "#0f0f1a",
   },
 
-  titre: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1a1a2e',
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 20,
+    paddingVertical: 16,
+    paddingTop: 60,
+  },
+
+  headerTitre: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#fff",
+  },
+
+  headerFavoris: {
+    fontSize: 18,
+    color: "#e94560",
+  },
+
+  filtresContainer: {
+    flexDirection: "row",
+    paddingHorizontal: 20,
+    gap: 8,
     marginBottom: 16,
   },
 
-  scrollContenu: {
+  filtreBouton: {
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: "#1e1e2e",
+  },
+
+  filtreBoutonActif: {
+    backgroundColor: "#e94560",
+  },
+
+  filtreTexte: {
+    color: "#888",
+    fontSize: 14,
+  },
+
+  filtreTexteActif: {
+    color: "#fff",
+    fontWeight: "bold",
+  },
+
+  liste: {
     paddingHorizontal: 20,
-    paddingBottom: 20,     // Espace en bas pour que le dernier élément soit visible
-    gap: 12,
+    paddingBottom: 20,
   },
 
   carte: {
-    backgroundColor: '#fff',
-    padding: 16,
+    backgroundColor: "#1e1e2e",
     borderRadius: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
   },
 
-  carteContenu: {
-    flex: 1,               // Prend tout l'espace disponible (laisse la place à la flèche)
+  poster: {
+    width: 60,
+    height: 90,
+    borderRadius: 8,
   },
 
-  carteTitre: {
+  carteInfo: {
+    flex: 1,
+    marginLeft: 12,
+    gap: 4,
+  },
+
+  filmTitre: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#1a1a2e',
-    marginBottom: 4,
+    fontWeight: "bold",
+    color: "#fff",
   },
 
-  carteTemps: {
+  filmMeta: {
     fontSize: 13,
-    color: '#999',
+    color: "#888",
   },
 
-  fleche: {
-    fontSize: 24,
-    color: '#ccc',
-    marginLeft: 8,
+  filmNote: {
+    fontSize: 14,
+  },
+
+  boutonFavori: {
+    padding: 8,
+  },
+
+  iconeFavori: {
+    fontSize: 22,
+  },
+
+  vide: {
+    textAlign: "center",
+    color: "#888",
+    marginTop: 40,
+    fontSize: 16,
   },
 });

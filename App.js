@@ -1,34 +1,30 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Image, Text, StyleSheet } from "react-native";
 
 export default function App() {
-  // Une variable JavaScript
-  const prenom = "Sabère";
-  const score = 42;
-
   return (
     <View style={styles.container}>
-      {/* Texte simple */}
-      <Text style={styles.titre}>Bonjour !</Text>
+      {/* Image locale : utilise require() avec le chemin relatif */}
+      <Image
+        source={require("./assets/icon.png")} // Chemin depuis App.js
+        style={styles.imageLocale}
+      />
 
-      {/* Interpolation de variable : identique à React web */}
-      <Text style={styles.normal}>Bienvenue, {prenom} 👋</Text>
+      {/* Image distante : utilise un objet { uri: '...' } */}
+      {/* Obligatoire : spécifier width et height pour les images distantes */}
+      <Image
+        source={{ uri: "https://picsum.photos/200" }}
+        style={styles.imageDistante}
+      />
 
-      {/* Texte conditionnel : opérateur ternaire */}
-      <Text style={styles.normal}>
-        {score > 10 ? "🏆 Bon score !" : "💪 Continue !"}
-      </Text>
+      {/* resizeMode contrôle comment l'image remplit son conteneur */}
+      <Image
+        source={{ uri: "https://picsum.photos/400/200" }}
+        style={styles.imageCover}
+        resizeMode="cover" // 'cover', 'contain', 'stretch', 'center'
+      />
 
-      {/* Text imbriqués : pour styliser une partie du texte */}
-      <Text style={styles.normal}>
-        Ce mot est {/* {' '} ajoute un espace — nécessaire entre deux Text */}
-        <Text style={styles.gras}>en gras</Text> et celui-là est{" "}
-        <Text style={styles.rouge}>en rouge</Text>.
-      </Text>
-
-      {/* numberOfLines : tronque le texte après N lignes */}
-      <Text style={styles.normal} numberOfLines={2}>
-        Ce texte très long sera tronqué après deux lignes avec des points de
-        suspension à la fin. Lorem ipsum dolor sit amet consectetur.
+      <Text style={styles.legende}>
+        cover = remplit sans déformer (peut rogner)
       </Text>
     </View>
   );
@@ -38,31 +34,31 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
+    alignItems: "center",
     justifyContent: "center",
-    gap: 12,
+    gap: 16,
   },
 
-  titre: {
-    fontSize: 32, // Taille de police
-    fontWeight: "bold", // Graisse : 'normal', 'bold', '100' à '900'
-    color: "#1a1a2e",
-    textAlign: "center", // 'left', 'center', 'right'
-    letterSpacing: 1, // Espacement entre les lettres
+  imageLocale: {
+    width: 80,
+    height: 80,
   },
 
-  normal: {
-    fontSize: 16,
-    color: "#333",
-    lineHeight: 24, // Hauteur de ligne (comme line-height en CSS)
+  imageDistante: {
+    width: 200,
+    height: 200,
+    borderRadius: 100, // Rond : borderRadius = moitié de width/height
   },
 
-  gras: {
-    fontWeight: "bold",
-    color: "#1a1a2e",
+  imageCover: {
+    width: "100%", // Pourcentages possibles pour width/height
+    height: 150,
+    borderRadius: 12,
   },
 
-  rouge: {
-    color: "#e94560",
-    fontStyle: "italic", // 'normal' ou 'italic'
+  legende: {
+    fontSize: 12,
+    color: "#999",
+    fontStyle: "italic",
   },
 });

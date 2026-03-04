@@ -1,106 +1,103 @@
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { useState } from 'react';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
+
+// Données fictives pour remplir l'écran
+const articles = [
+  { id: 1, titre: 'React Native en 2025', temps: '5 min' },
+  { id: 2, titre: 'Expo SDK 54 : les nouveautés', temps: '3 min' },
+  { id: 3, titre: 'Flexbox sur mobile', temps: '8 min' },
+  { id: 4, titre: 'Navigation avec Expo Router', temps: '10 min' },
+  { id: 5, titre: 'Animations avec Reanimated', temps: '12 min' },
+  { id: 6, titre: 'Publier sur l\'App Store', temps: '15 min' },
+  { id: 7, titre: 'Tests avec Jest', temps: '7 min' },
+  { id: 8, titre: 'Performance et optimisation', temps: '9 min' },
+  { id: 9, titre: 'Test du ScrollView n°1', temps: '1 min' },
+  { id: 10, titre: 'Test du ScrollView n°2', temps: '1 min' },
+  { id: 11, titre: 'Test du ScrollView n°3', temps: '1 min' },
+];
 
 export default function App() {
-  // useState
-  const [compteur, setCompteur] = useState(0);
-  const [couleur, setCouleur] = useState('#e94560');
-
   return (
+    // La View externe doit avoir flex: 1 pour que ScrollView fonctionne
     <View style={styles.container}>
+      <Text style={styles.titre}>Mes articles</Text>
 
-      {/* Bouton simple : onPress = équivalent de onClick en React web */}
-      <TouchableOpacity
-        style={styles.bouton}
-        onPress={() => Alert.alert('Bonjour !', 'Tu as appuyé sur le bouton.')}
-        // Alert.alert(titre, message) : affiche une popup native
+      {/* ScrollView : tout ce qui est à l'intérieur devient scrollable */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}  // Cache la barre de défilement
+        contentContainerStyle={styles.scrollContenu}
+        // contentContainerStyle s'applique au contenu intérieur
+        // (pas à ScrollView lui-même)
       >
-        <Text style={styles.boutonTexte}>Appuie ici</Text>
-      </TouchableOpacity>
-
-      {/* Bouton avec état : compteur */}
-      <TouchableOpacity
-        style={styles.bouton}
-        onPress={() => setCompteur(compteur + 1)}
-      >
-        <Text style={styles.boutonTexte}>Compteur : {compteur}</Text>
-      </TouchableOpacity>
-
-      {/* activeOpacity : contrôle l'opacité au toucher (0 = invisible, 1 = aucun effet) */}
-      <TouchableOpacity
-        style={[styles.bouton, { backgroundColor: couleur }]}
-        // [] permet de combiner plusieurs styles
-        activeOpacity={0.6}   // Par défaut : 0.2
-        onPress={() => setCouleur(couleur === '#e94560' ? '#1a7fe9' : '#e94560')}
-      >
-        <Text style={styles.boutonTexte}>Changer couleur</Text>
-      </TouchableOpacity>
-
-      {/* TouchableOpacity peut envelopper n'importe quoi, pas juste du texte */}
-      <TouchableOpacity
-        onPress={() => Alert.alert('Image cliquée !')}
-      >
-        <View style={styles.carte}>
-          <Text style={styles.carteTexte}>🎯</Text>
-          <Text>Carte cliquable</Text>
-        </View>
-      </TouchableOpacity>
-
-      {/* Bouton désactivé */}
-      <TouchableOpacity
-        style={[styles.bouton, styles.boutonDesactive]}
-        disabled={true}      // Ne réagit plus aux touches
-        onPress={() => Alert.alert('Ne se déclenche pas')}
-      >
-        <Text style={styles.boutonTexte}>Désactivé</Text>
-      </TouchableOpacity>
-
+        {/* .map() */}
+        {articles.map((article) => (
+          // key : obligatoire pour chaque élément d'une liste React
+          <View key={article.id} style={styles.carte}>
+            <View style={styles.carteContenu}>
+              <Text style={styles.carteTitre}>{article.titre}</Text>
+              <Text style={styles.carteTemps}>⏱ {article.temps} de lecture</Text>
+            </View>
+            <Text style={styles.fleche}>›</Text>
+          </View>
+        ))}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    padding: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 12,
+    flex: 1,               // Obligatoire pour que ScrollView prenne la bonne taille
+    backgroundColor: '#f5f5f5',
+    paddingTop: 60,        // Espace pour ne pas être sous la barre de statut
   },
 
-  bouton: {
-    backgroundColor: '#e94560',
-    paddingVertical: 12,     // padding uniquement vertical
-    paddingHorizontal: 24,   // padding uniquement horizontal
-    borderRadius: 8,
-    width: '80%',
-    alignItems: 'center',    // Centre le texte dans le bouton
-  },
-
-  boutonTexte: {
-    color: '#fff',
-    fontSize: 16,
+  titre: {
+    fontSize: 28,
     fontWeight: 'bold',
+    color: '#1a1a2e',
+    paddingHorizontal: 20,
+    marginBottom: 16,
   },
 
-  boutonDesactive: {
-    backgroundColor: '#ccc',  // Surcharge backgroundColor du style bouton
+  scrollContenu: {
+    paddingHorizontal: 20,
+    paddingBottom: 20,     // Espace en bas pour que le dernier élément soit visible
+    gap: 12,
   },
 
   carte: {
     backgroundColor: '#fff',
-    padding: 20,
+    padding: 16,
     borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
   },
 
-  carteTexte: {
-    fontSize: 32,
-    marginBottom: 8,
+  carteContenu: {
+    flex: 1,               // Prend tout l'espace disponible (laisse la place à la flèche)
+  },
+
+  carteTitre: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1a1a2e',
+    marginBottom: 4,
+  },
+
+  carteTemps: {
+    fontSize: 13,
+    color: '#999',
+  },
+
+  fleche: {
+    fontSize: 24,
+    color: '#ccc',
+    marginLeft: 8,
   },
 });

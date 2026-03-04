@@ -1,61 +1,68 @@
 import { View, Text, StyleSheet } from "react-native";
 
 export default function App() {
-  return (
-    // View principale : prend tout l'écran (flex: 1)
-    <View style={styles.container}>
-      {/* View enfant : une "boîte" à l'intérieur */}
-      <View style={styles.boite}>
-        <Text>Je suis dans une boîte</Text>
-      </View>
+  // Une variable JavaScript
+  const prenom = "Sabère";
+  const score = 42;
 
-      {/* Deux boîtes côte à côte */}
-      <View style={styles.rangee}>
-        <View style={styles.boiteRouge} />
-        <View style={styles.boiteBleu} />
-      </View>
+  return (
+    <View style={styles.container}>
+      {/* Texte simple */}
+      <Text style={styles.titre}>Bonjour !</Text>
+
+      {/* Interpolation de variable : identique à React web */}
+      <Text style={styles.normal}>Bienvenue, {prenom} 👋</Text>
+
+      {/* Texte conditionnel : opérateur ternaire */}
+      <Text style={styles.normal}>
+        {score > 10 ? "🏆 Bon score !" : "💪 Continue !"}
+      </Text>
+
+      {/* Text imbriqués : pour styliser une partie du texte */}
+      <Text style={styles.normal}>
+        Ce mot est {/* {' '} ajoute un espace — nécessaire entre deux Text */}
+        <Text style={styles.gras}>en gras</Text> et celui-là est{" "}
+        <Text style={styles.rouge}>en rouge</Text>.
+      </Text>
+
+      {/* numberOfLines : tronque le texte après N lignes */}
+      <Text style={styles.normal} numberOfLines={2}>
+        Ce texte très long sera tronqué après deux lignes avec des points de
+        suspension à la fin. Lorem ipsum dolor sit amet consectetur.
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1, // Prend tout l'espace disponible
-    backgroundColor: "#f5f5f5",
-    padding: 20, // Espace intérieur sur tous les côtés
-    justifyContent: "center", // Centre les enfants verticalement
-    alignItems: "center", // Centre les enfants horizontalement
+    flex: 1,
+    padding: 20,
+    justifyContent: "center",
+    gap: 12,
   },
 
-  boite: {
-    backgroundColor: "#ffffff",
-    padding: 15,
-    marginBottom: 20, // Espace extérieur en bas
-    borderRadius: 8, // Coins arrondis
-    // En React Native, les ombres se font comme ça :
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3, // Ombre sur Android (elevation remplace shadow)
+  titre: {
+    fontSize: 32, // Taille de police
+    fontWeight: "bold", // Graisse : 'normal', 'bold', '100' à '900'
+    color: "#1a1a2e",
+    textAlign: "center", // 'left', 'center', 'right'
+    letterSpacing: 1, // Espacement entre les lettres
   },
 
-  rangee: {
-    flexDirection: "row", // Aligne les enfants horizontalement (par défaut c'est 'column')
-    gap: 10, // Espace entre les enfants
+  normal: {
+    fontSize: 16,
+    color: "#333",
+    lineHeight: 24, // Hauteur de ligne (comme line-height en CSS)
   },
 
-  boiteRouge: {
-    width: 80,
-    height: 80,
-    backgroundColor: "#e94560",
-    borderRadius: 8,
+  gras: {
+    fontWeight: "bold",
+    color: "#1a1a2e",
   },
 
-  boiteBleu: {
-    width: 80,
-    height: 80,
-    backgroundColor: "#1a7fe9",
-    borderRadius: 8,
+  rouge: {
+    color: "#e94560",
+    fontStyle: "italic", // 'normal' ou 'italic'
   },
 });
